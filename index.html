@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portofolio — Graphic &amp; Visual Designer</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons (deferred so it never blocks first paint) -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Pre-paint Hydration & FOUC Prevention -->
+  <script>
+    (function prehydrateBeforePaint() {
+      try {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('hero-pending');
+          setTimeout(function() {
+            document.documentElement.classList.remove('hero-pending');
+          }, 1500);
+        }
+        var raw = localStorage.getItem('portfolio_custom_data');
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        var css = '';
+        if (data && data.hero && Array.isArray(data.hero.cards)) {
+          data.hero.cards.forEach(function(c) {
+            if (c.img) {
+              css += '.stage .card.c' + c.id + '{background-image:url("' + c.img.replace(/"/g, '\\"') + '")!important;background-size:cover!important;background-position:center!important;}';
+            } else if (c.bg) {
+              css += '.stage .card.c' + c.id + '{background:' + c.bg + '!important;}';
+            }
+          });
+        }
+        if (data && data.cascade && Array.isArray(data.cascade.cards)) {
+          data.cascade.cards.forEach(function(c) {
+            if (c.img) {
+              css += '.card-item-' + c.id + ' .cascade-card-inner{background-image:url("' + c.img.replace(/"/g, '\\"') + '")!important;background-size:cover!important;background-position:center!important;}';
+            }
+          });
+        }
+        if (css) {
+          var st = document.createElement('style');
+          st.id = 'prehydrate-cards';
+          st.textContent = css;
+          document.head.appendChild(st);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Client-side /admin URL Routing Handler -->
+  <script>
+    (function checkAdminRedirect() {
+      var href = window.location.href.toLowerCase();
+      var path = window.location.pathname.toLowerCase();
+      var hash = window.location.hash.toLowerCase();
+      var search = window.location.search.toLowerCase();
+
+      // Check if URL contains or ends with /admin, or has #/admin, #admin, ?admin
+      if (
+        path.endsWith('/admin') || 
+        path.endsWith('/admin/') || 
+        path.indexOf('/admin') !== -1 ||
+        hash === '#admin' || 
+        hash === '#/admin' || 
+        hash.indexOf('admin') !== -1 || 
+        search.indexOf('admin') !== -1 ||
+        href.endsWith('/admin') ||
+        href.endsWith('/admin/')
+      ) {
+        // If not already in admin folder, redirect
+        if (path.indexOf('/admin/') === -1 && !path.endsWith('/admin/index.html')) {
+          var currentBase = window.location.href.split(/[?#]/)[0];
+          if (/index\.html\/admin\/?$/i.test(currentBase)) {
+            window.location.replace(currentBase.replace(/\/index\.html\/admin\/?$/i, '/admin/index.html'));
+          } else if (/\/admin\/?$/i.test(currentBase)) {
+            window.location.replace(currentBase.replace(/\/admin\/?$/i, '/admin/index.html'));
+          } else if (currentBase.endsWith('index.html')) {
+            window.location.replace(currentBase.replace(/index\.html$/i, 'admin/index.html'));
+          } else if (currentBase.endsWith('/')) {
+            window.location.replace(currentBase + 'admin/index.html');
+          } else {
+            window.location.replace(currentBase + '/admin/index.html');
+          }
+        }
+      }
+    })();
+
+    // Also listen to hash changes in real-time (e.g. typing #/admin or #admin into address bar)
+    window.addEventListener('hashchange', function() {
+      var hash = window.location.hash.toLowerCase();
+      if (hash === '#admin' || hash === '#/admin' || hash.indexOf('admin') !== -1) {
+        var currentBase = window.location.href.split(/[?#]/)[0];
+        if (currentBase.endsWith('index.html')) {
+          window.location.href = currentBase.replace(/index\.html$/i, 'admin/index.html');
+        } else {
+          window.location.href = 'admin/index.html';
+        }
+      }
+    });
+
+    // Keyboard shortcut: Alt + A to access Admin CMS directly
+    window.addEventListener('keydown', function(e) {
+      if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+        window.location.href = 'admin/index.html';
+      }
+    });
+  </script>
+</head>
+<body>
+
+  <!-- MULTI-LAYERED ATMOSPHERIC BACKGROUND SYSTEM -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-gradient-base"></div>
+    <!-- Organic Dappled Leaf Shadows (Lightweight Layered Silhouettes, Zero Filter Overhead) -->
+    <svg class="bg-leaf-shadows" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="#080703" opacity="0.26">
+        <path d="M-40,120 C120,80 260,190 340,340 C210,330 80,260 -40,120 Z"/>
+        <path d="M80,-20 C190,110 210,270 150,420 C90,300 40,150 80,-20 Z"/>
+        <path d="M240,40 C380,60 490,180 540,320 C400,290 290,190 240,40 Z"/>
+        <path d="M1120,-40 C1230,90 1320,240 1280,410 C1160,300 1090,150 1120,-40 Z"/>
+        <path d="M1480,140 C1310,160 1160,260 1060,410 C1220,390 1370,300 1480,140 Z"/>
+        <path d="M1490,480 C1320,520 1180,640 1110,800 C1270,760 1400,650 1490,480 Z"/>
+        <path d="M-60,540 C100,560 230,680 290,850 C140,810 10,700 -60,540 Z"/>
+        <path d="M520,760 C660,690 830,720 960,880 C790,910 630,870 520,760 Z"/>
+      </g>
+      <g fill="#080703" opacity="0.14">
+        <path d="M-70,150 C140,60 300,190 380,360 C230,360 70,290 -70,150 Z"/>
+        <path d="M1080,-60 C1250,90 1350,260 1310,450 C1160,330 1060,160 1080,-60 Z"/>
+        <path d="M1510,450 C1310,500 1160,650 1080,830 C1260,790 1420,660 1510,450 Z"/>
+      </g>
+    </svg>
+    <!-- Architectural HUD Blueprint Grid & Coordinate Traces -->
+    <div class="bg-hud-grid"></div>
+    <div class="bg-ambient-orbs">
+      <span class="ambient-orb orb-1"></span>
+      <span class="ambient-orb orb-2"></span>
+      <span class="ambient-orb orb-3"></span>
+    </div>
+    <!-- Subtle Geometric Crosshairs & Grain -->
+    <div class="bg-hud-marks">
+      <span class="hud-mark m1">+</span>
+      <span class="hud-mark m2">✦</span>
+      <span class="hud-mark m3">+</span>
+      <span class="hud-mark m4">○</span>
+      <span class="hud-mark m5">✦</span>
+    </div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <!-- Top Scroll Progress Trace -->
+  <div class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Navigation Bar -->
+  <header class="nav-wrapper">
+    <nav class="navbar">
+      <a href="#" class="nav-brand">
+        <div class="nav-brand-logo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <span>Portofolio</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#hero">Beranda</a></li>
+        <li><a href="#about">Tentang</a></li>
+        <li><a href="#cascade">Karya</a></li>
+        <li><a href="#vision">Galeri</a></li>
+        <li><a href="#pricing">Layanan</a></li>
+        <li><a href="#footer">Kontak</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#footer" class="btn-pill primary nav-cta-btn">
+          <span>Mari Kolaborasi</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <button class="icon-btn hamburger-btn" id="open-menu-btn" aria-label="Open navigation menu">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-drawer" id="mobile-drawer">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand">
+        <div class="nav-brand-logo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <span>Portofolio</span>
+      </div>
+      <button class="mobile-nav-close" id="close-menu-btn" aria-label="Close navigation menu">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <ul class="mobile-nav-links">
+      <li><a href="#hero" class="mobile-link">Beranda</a></li>
+      <li><a href="#about" class="mobile-link">Tentang Creator</a></li>
+      <li><a href="#cascade" class="mobile-link">Karya Unggulan</a></li>
+      <li><a href="#vision" class="mobile-link">Galeri Desain</a></li>
+      <li><a href="#pricing" class="mobile-link">Layanan &amp; Keahlian</a></li>
+      <li><a href="#footer" class="mobile-link">Hubungi Saya</a></li>
+    </ul>
+
+    <div class="mobile-nav-footer">
+      <a href="#footer" class="btn-pill primary mobile-link" style="width:100%; text-align:center; text-decoration: none;">Mari Kolaborasi</a>
+    </div>
+  </div>
+
+  <!-- SECTION 1: HERO -->
+  <header class="hero-section" id="hero">
+    <div class="container hero-container">
+      <!-- Signature Modular HUD Frame -->
+      <div class="hero-hud-frame">
+        <!-- Side Capsule Rails -->
+        <span class="hud-side-rail left" aria-hidden="true"></span>
+        <span class="hud-side-rail right" aria-hidden="true"></span>
+
+        <!-- Top HUD Bar: Loading Widget, Hanun Masthead & Year Pill -->
+        <div class="hero-hud-topbar">
+          <div class="hud-top-left">
+            <div class="hud-loading-widget" aria-hidden="true">
+              <div class="loading-bars">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+              </div>
+              <div class="loading-meta">
+                <span class="loading-dot"></span>
+                <span class="loading-text">LOADING</span>
+                <span class="loading-pct" id="hud-loading-pct">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-top-center">
+            <span class="hud-hanun-badge">Hanuun</span>
+          </div>
+
+          <div class="hud-top-right">
+            <span class="hud-edition-pill">Edc design 2025 ←</span>
+            <span class="hud-mini-pill" title="Curated Craft" aria-hidden="true">♥</span>
+          </div>
+        </div>
+
+        <!-- Headline with Pixel Ghost Mascot (Pre-split to prevent refresh FOUC) -->
+        <div class="hero-headline-wrap">
+          <h1 class="hero-headline" id="hl"><span class="w w-portfolio"><span class="w-port">Port</span><span class="w-folio">folio<svg class="pixel-ghost pixel-ghost-hero" viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Witch Hat -->
+            <rect x="6" y="0" width="3" height="1" fill="#1b1911"/>
+            <rect x="5" y="1" width="5" height="2" fill="#2c281c"/>
+            <rect x="4" y="3" width="8" height="1" fill="#d8a84e"/>
+            <rect x="2" y="4" width="12" height="1" fill="#1b1911"/>
+            <!-- Ghost Body -->
+            <rect x="4" y="5" width="8" height="1" fill="#1b1911"/>
+            <rect x="3" y="6" width="1" height="8" fill="#1b1911"/>
+            <rect x="12" y="6" width="1" height="8" fill="#1b1911"/>
+            <rect x="4" y="6" width="8" height="8" fill="#f7f3e8"/>
+            <!-- Eyes & Blush -->
+            <rect x="5" y="8" width="1" height="2" fill="#1b1911"/>
+            <rect x="10" y="8" width="1" height="2" fill="#1b1911"/>
+            <rect x="4" y="10" width="1" height="1" fill="#d8a84e"/>
+            <rect x="11" y="10" width="1" height="1" fill="#d8a84e"/>
+            <!-- Wavy Bottom -->
+            <rect x="4" y="14" width="2" height="1" fill="#f7f3e8"/>
+            <rect x="7" y="14" width="2" height="1" fill="#f7f3e8"/>
+            <rect x="10" y="14" width="2" height="1" fill="#f7f3e8"/>
+            <rect x="4" y="15" width="2" height="1" fill="#1b1911"/>
+            <rect x="7" y="15" width="2" height="1" fill="#1b1911"/>
+            <rect x="10" y="15" width="2" height="1" fill="#1b1911"/>
+          </svg></span></span></h1>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="hero-ctas">
+          <a href="#cascade" class="btn-pill primary hero-btn">Explore Works <span class="hero-btn-arrow">↓</span></a>
+          <a href="#about" class="btn-pill secondary hero-btn">About Creator</a>
+        </div>
+
+        <!-- Hero Fan-out Cards Stage (5 Harmonious Cards) -->
+        <div class="stage" id="stage">
+          <!-- Curved Golden Bracket Arcs -->
+          <span class="stage-bracket left" aria-hidden="true"></span>
+          <span class="stage-bracket right" aria-hidden="true"></span>
+
+          <div class="card c1"></div>
+          <div class="card c2"></div>
+          <div class="card c3"></div>
+          <div class="card c4"></div>
+          <div class="card c5"></div>
+        </div>
+
+        <!-- Hero Bottom Stats / Status Bar -->
+        <div class="hero-bottom-bar">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num" data-target="5" data-suffix="+">5+</span>
+            <span class="hero-stat-label">Years Craft</span>
+          </div>
+          <span class="hero-stat-sep">•</span>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num" data-target="120" data-suffix="+">120+</span>
+            <span class="hero-stat-label">Projects</span>
+          </div>
+          <span class="hero-stat-sep">•</span>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num" data-target="100" data-suffix="%">100%</span>
+            <span class="hero-stat-label">Satisfaction</span>
+          </div>
+        </div>
+
+        <!-- Subtle scroll indicator for mobile/desktop -->
+        <div class="hero-scroll-hint">
+          <span>Scroll to explore</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Circuit Flow Connector 1 -->
+  <div class="section-connector" aria-hidden="true">
+    <div class="connector-branch left">
+      <span class="conn-node"></span>
+      <span class="conn-line"></span>
+    </div>
+    <div class="connector-medallion">
+      <span>✦</span>
+    </div>
+    <div class="connector-branch right">
+      <span class="conn-node"></span>
+      <span class="conn-line"></span>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       SECTION: PORTFOLIO INTRODUCTION (MEET THE CREATOR)
+       ======================================================== -->
+  <section class="creator-intro-section" id="about">
+    <div class="container">
+      <div class="creator-dossier-shell">
+        <div class="creator-intro-grid">
+          
+          <!-- Left: Circular Halo Artist Showcase Card -->
+          <div class="creator-visual-wrap">
+            <div class="creator-ambient-glow"></div>
+            <span class="creator-halo-arc" aria-hidden="true"></span>
+            <span class="creator-halo-dot" aria-hidden="true"></span>
+
+            <!-- Hanging Keyring Emblem Tag -->
+            <div class="creator-keyring-tag" aria-hidden="true">
+              <span class="tag-ring"></span>
+              <span class="tag-badge">CREATOR</span>
+            </div>
+
+            <!-- Front Artist Showcase Card -->
+            <div class="creator-card">
+              <div class="creator-img-frame">
+                <img 
+                  src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&auto=format&fit=crop&q=80" 
+                  alt="Creative Studio Abstract Artwork" 
+                  class="creator-img"
+                />
+              </div>
+            </div>
+
+            <!-- Floating Pixel Ghost Companion -->
+            <svg class="pixel-ghost pixel-ghost-about" viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="1" width="7" height="1" fill="#1b1911"/>
+              <rect x="3" y="2" width="1" height="9" fill="#1b1911"/>
+              <rect x="11" y="2" width="1" height="9" fill="#1b1911"/>
+              <rect x="4" y="2" width="7" height="9" fill="#f7f3e8"/>
+              <rect x="5" y="4" width="1" height="2" fill="#1b1911"/>
+              <rect x="9" y="4" width="1" height="2" fill="#1b1911"/>
+              <rect x="4" y="7" width="1" height="1" fill="#d8a84e"/>
+              <rect x="10" y="7" width="1" height="1" fill="#d8a84e"/>
+              <rect x="4" y="11" width="2" height="1" fill="#f7f3e8"/>
+              <rect x="7" y="11" width="2" height="1" fill="#f7f3e8"/>
+              <rect x="10" y="11" width="1" height="1" fill="#f7f3e8"/>
+              <rect x="4" y="12" width="2" height="1" fill="#1b1911"/>
+              <rect x="7" y="12" width="2" height="1" fill="#1b1911"/>
+              <rect x="10" y="12" width="1" height="1" fill="#1b1911"/>
+            </svg>
+          </div>
+
+          <!-- Right: Narrative Bio, Skills, and CTAs -->
+          <div class="creator-content-wrap">
+            <div class="creator-eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>SPALL - SPILL • TENTANG KREATOR</span>
+            </div>
+
+            <h2 class="creator-headline">
+              Hi, I'm.. <span class="highlight">Hanuun Isnaini</span>
+            </h2>
+
+          <p class="creator-bio">
+            Merhaba gaess. Salam kenal nama ku Hanuun dobel U lebih akrab dipanggil Anun or Kaneon. Asal kota nya, Malang kabupaten bagian gunung Kawi. Lahir pada tanggal 21 Desember 2003. So enjoy and Adleuu.
+          </p>
+
+          <!-- Software & Creative Tools Stack -->
+          <div class="creator-tools-wrap">
+            <span class="tools-label">Software &amp; Tools</span>
+            <div class="tools-grid">
+              <div class="tool-chip" title="CapCut">
+                <span class="tool-badge capcut-badge" aria-hidden="true">
+                  <img src="assets/tools/capcut.png" alt="CapCut" class="tool-logo-img">
+                </span>
+                <span>CapCut</span>
+              </div>
+
+              <div class="tool-chip" title="Canva">
+                <span class="tool-badge canva-badge" aria-hidden="true">
+                  <img src="assets/tools/canva.png" alt="Canva" class="tool-logo-img">
+                </span>
+                <span>Canva</span>
+              </div>
+
+              <div class="tool-chip" title="PixelLab">
+                <span class="tool-badge pixellab-badge" aria-hidden="true">
+                  <img src="assets/tools/pixellab.png" alt="PixelLab" class="tool-logo-img pixellab-crop">
+                </span>
+                <span>PixelLab</span>
+              </div>
+
+              <div class="tool-chip" title="Adobe Lightroom (Lr)">
+                <span class="tool-badge lr-badge" aria-hidden="true">
+                  <img src="assets/tools/lightroom.png" alt="Lightroom" class="tool-logo-img">
+                </span>
+                <span>Lightroom</span>
+              </div>
+
+              <div class="tool-chip" title="Ibis Paint X">
+                <span class="tool-badge ibis-badge" aria-hidden="true">
+                  <img src="assets/tools/ibispaint.jpg" alt="Ibis Paint X" class="tool-logo-img">
+                </span>
+                <span>Ibis Paint X</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="creator-ctas">
+            <a href="#footer" class="btn-pill primary creator-btn">
+              <span>Let's Collaborate</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#cascade" class="btn-pill secondary creator-btn">
+              <span>Explore My Works</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Minimalist Monochrome Stats Bar at the Bottom -->
+      <div class="creator-stats-bottom">
+        <div class="stat-item">
+          <span class="stat-number" data-target="5" data-suffix="+">5+</span>
+          <span class="stat-label">Years of Craft</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="120" data-suffix="+">120+</span>
+          <span class="stat-label">Curated Projects</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="15" data-suffix="+">15+</span>
+          <span class="stat-label">Design Honors</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="100" data-suffix="%">100%</span>
+          <span class="stat-label">Client Satisfaction</span>
+        </div>
+      </div>
+      </div><!-- /.creator-dossier-shell -->
+    </div>
+  </section>
+
+  <!-- Circuit Flow Connector 2 -->
+  <div class="section-connector compact" aria-hidden="true">
+    <span class="conn-vertical-trace"></span>
+    <span class="conn-center-dot"></span>
+  </div>
+
+  <!-- SECTION 2: CASCADE ARTWORK SHOWCASE (CENTERED SPREAD) -->
+  <section class="cascade-section" id="cascade">
+    <div class="container">
+      <div class="cascade-header">
+        <span class="pill-badge active">
+          <span class="nav-dot"></span>
+          SPILL HASKAR
+        </span>
+        <h2 class="cascade-title">Karya <span class="highlight">Unggulan</span></h2>
+      </div>
+
+      <div class="cascade-cards-stage">
+        <span class="cascade-bracket left" aria-hidden="true"></span>
+        <span class="cascade-bracket right" aria-hidden="true"></span>
+
+        <!-- Centered Spreading Cards (5 Cards) -->
+        <div class="cascade-card card-item-1">
+          <div class="cascade-card-inner c1"></div>
+        </div>
+
+        <div class="cascade-card card-item-2">
+          <div class="cascade-card-inner c2"></div>
+        </div>
+
+        <div class="cascade-card card-item-3">
+          <div class="cascade-card-inner c3"></div>
+        </div>
+
+        <div class="cascade-card card-item-4">
+          <div class="cascade-card-inner c4"></div>
+        </div>
+
+        <div class="cascade-card card-item-5">
+          <div class="cascade-card-inner c5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Circuit Flow Connector 3 -->
+  <div class="section-connector compact" aria-hidden="true">
+    <span class="conn-vertical-trace"></span>
+    <span class="conn-center-dot"></span>
+  </div>
+
+  <!-- SECTION 5: CREATIVE VISION & CURATED ATELIER SHOWCASE -->
+  <section class="vision-section" id="vision">
+    <div class="container">
+      <div class="vision-grid">
+        
+        <!-- Left: Philosophy & Creative Direction -->
+        <div class="vision-info">
+          <div class="vision-badge-row">
+            <span class="pill-badge active">
+              <span class="nav-dot"></span>
+              GALERI KREATIVITAS SAYA
+            </span>
+          </div>
+
+          <h2 class="vision-title">
+            Setiap Karya <span class="vision-highlight">Memiliki Cerita.</span>
+          </h2>
+
+          <p class="vision-desc">
+            Setiap karya merupakan hasil dari ide, kreativitas, dan proses eksplorasi visual. Melalui perpaduan warna, tipografi, ilustrasi, dan komposisi, saya menghadirkan desain yang memiliki karakter, estetika, serta pesan di dalamnya.
+          </p>
+
+          <!-- 3 Interactive Philosophy Value Pillars -->
+          <div class="philosophy-pillars">
+            <div class="pillar-item">
+              <div class="pillar-icon">
+                <i data-lucide="compass" style="width:18px;height:18px;"></i>
+              </div>
+              <div class="pillar-content">
+                <h4>Konsep Kreatif</h4>
+                <p>Mengembangkan ide menjadi konsep desain yang unik, menarik, dan memiliki karakter.</p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon">
+                <i data-lucide="layers" style="width:18px;height:18px;"></i>
+              </div>
+              <div class="pillar-content">
+                <h4>Eksplorasi Visual</h4>
+                <p>Memadukan warna, tipografi, ilustrasi, dan komposisi untuk menciptakan visual yang menarik.</p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon">
+                <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+              </div>
+              <div class="pillar-content">
+                <h4>Karya Desain</h4>
+                <p>Menghasilkan berbagai karya desain grafis melalui kreativitas, ketelitian, dan eksplorasi ide.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Modern Exhibition Showcase & Archive Deck -->
+        <div class="vision-showcase-deck">
+          <div class="showcase-deck-header">
+            <div class="showcase-nav-pills">
+              <button class="showcase-pill-btn active" data-tab="all">
+                <span>Semua Karya</span>
+                <span class="pill-count">6</span>
+              </button>
+              <button class="showcase-pill-btn" data-tab="personal">
+                <span>Proyek Pribadi</span>
+                <span class="pill-count">3</span>
+              </button>
+              <button class="showcase-pill-btn" data-tab="business">
+                <span>Identitas Visual</span>
+                <span class="pill-count">3</span>
+              </button>
+            </div>
+            <span class="showcase-archive-tag">ASTRAL // ARCHIVE</span>
+          </div>
+
+          <!-- Interactive Bento Showcase Grid Container -->
+          <div class="showcase-deck-body">
+            <div class="artworks-bento-grid">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Circuit Flow Connector 4 -->
+  <div class="section-connector compact" aria-hidden="true">
+    <span class="conn-vertical-trace"></span>
+    <span class="conn-center-dot"></span>
+  </div>
+
+  <!-- SECTION: SERVICES & EXPERTISE (LAYANAN & KEAHLIAN) -->
+  <section class="pricing-section services-section" id="pricing">
+    <div class="container">
+      <div class="pricing-header">
+        <span class="pill-badge active">
+          <span class="nav-dot"></span>
+          LAYANAN &amp; KEAHLIAN
+        </span>
+        <h2 class="pricing-title">
+          Kreativitas Visual dalam <span class="highlight">Setiap Karya.</span>
+        </h2>
+        <p class="pricing-sub">
+          Menampilkan eksplorasi kreativitas melalui desain grafis, identitas visual, hingga karya digital yang menggabungkan ide, estetika, dan komunikasi visual.
+        </p>
+      </div>
+
+      <div class="pricing-grid services-grid">
+        <!-- Service 1: Graphic Design -->
+        <div class="pricing-card service-card">
+          <div class="service-card-top">
+            <span class="service-num-badge">01</span>
+            <span class="service-tag">Visual Design</span>
+          </div>
+          <div class="service-card-body">
+            <h3 class="service-title">Graphic Design</h3>
+            <p class="service-desc">Poster, banner, branding, dan desain promosi dengan estetika modern.</p>
+            <div class="service-tags-list">
+              <span class="service-chip">Poster Design</span>
+              <span class="service-chip">Ads Banner</span>
+              <span class="service-chip">Media Promosi</span>
+            </div>
+          </div>
+          <div class="service-card-bottom">
+            <a href="#footer" class="service-pill-link">
+              <span>Konsultasi Proyek</span>
+              <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Service 2: Motion Graphic -->
+        <div class="pricing-card service-card">
+          <div class="service-card-top">
+            <span class="service-num-badge">02</span>
+            <span class="service-tag">Motion Design</span>
+          </div>
+          <div class="service-card-body">
+            <h3 class="service-title">Motion Graphic</h3>
+            <p class="service-desc">Animasi visual, video grafis, dan konten dinamis untuk media digital.</p>
+            <div class="service-tags-list">
+              <span class="service-chip">Animasi 2D/3D</span>
+              <span class="service-chip">Video Grafis</span>
+              <span class="service-chip">Konten Dinamis</span>
+            </div>
+          </div>
+          <div class="service-card-bottom">
+            <a href="#footer" class="service-pill-link">
+              <span>Konsultasi Proyek</span>
+              <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Service 3: Brand Identity -->
+        <div class="pricing-card service-card">
+          <div class="service-card-top">
+            <span class="service-num-badge">03</span>
+            <span class="service-tag">Branding</span>
+          </div>
+          <div class="service-card-body">
+            <h3 class="service-title">Brand Identity</h3>
+            <p class="service-desc">Logo, identitas merek, dan pengembangan sistem visual terpadu.</p>
+            <div class="service-tags-list">
+              <span class="service-chip">Logo &amp; Sistem</span>
+              <span class="service-chip">Brand Identity</span>
+              <span class="service-chip">Panduan Visual</span>
+            </div>
+          </div>
+          <div class="service-card-bottom">
+            <a href="#footer" class="service-pill-link">
+              <span>Konsultasi Proyek</span>
+              <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="footer">
+    <span class="footer-corner-cutout left" aria-hidden="true"></span>
+    <span class="footer-corner-cutout right" aria-hidden="true"></span>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="nav-brand" style="margin-bottom: 16px;">
+            <div class="nav-brand-logo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </div>
+            <span>Portofolio</span>
+          </div>
+          <h2>Mewujudkan Ide Menjadi Karya Visual.</h2>
+          <p>
+            Studio portofolio independen yang berdedikasi memadukan estetika editorial modern dengan presisi fungsional untuk menghasilkan identitas visual yang memikat dan berkarakter.
+          </p>
+          <div class="footer-socials">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Instagram" aria-label="Instagram">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </a>
+            <a href="https://dribbble.com" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Dribbble" aria-label="Dribbble">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94"/><path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32"/><path d="M8.56 2.75c4.37 6 6 9.42 8 17.72"/></svg>
+            </a>
+            <a href="https://behance.net" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Behance" aria-label="Behance">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.107 1.18-.04 1.639h-7.799c.148 2.051 1.498 2.684 2.871 2.684 1.503 0 2.227-.887 2.476-1.579l2.316 1.425zm-7.658-4.5h4.86c-.147-1.464-1.127-2.046-2.338-2.046-1.341 0-2.322.683-2.522 2.046zm-10.068 7.5h-6v-14h6.505c2.428 0 4.495 1.196 4.495 3.738 0 1.488-.737 2.585-1.921 3.208 1.644.606 2.421 2.115 2.421 3.799 0 2.842-2.322 3.255-5.5 3.255zm-3-8h2.678c1.328 0 2.322-.44 2.322-1.588 0-1.077-.879-1.412-2.172-1.412h-2.828v3zm0 5h3.047c1.439 0 2.551-.55 2.551-1.841 0-1.294-1.078-1.659-2.551-1.659h-3.047v3.5z"/></svg>
+            </a>
+            <a href="mailto:hello@palletross.design" class="icon-btn" title="Email" aria-label="Email">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h4>Navigasi</h4>
+          <ul>
+            <li><a href="#hero">Beranda</a></li>
+            <li><a href="#about">Tentang Creator</a></li>
+            <li><a href="#cascade">Karya Unggulan</a></li>
+            <li><a href="#vision">Galeri Desain</a></li>
+            <li><a href="#pricing">Layanan &amp; Keahlian</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Keahlian Desain</h4>
+          <ul>
+            <li><a href="#pricing">Graphic Design</a></li>
+            <li><a href="#pricing">Motion Graphic</a></li>
+            <li><a href="#pricing">Brand Identity</a></li>
+            <li><a href="#pricing">Poster &amp; Ads Banner</a></li>
+            <li><a href="#pricing">Visual Storytelling</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Hubungi &amp; Diskusi</h4>
+          <ul>
+            <li><a href="mailto:hello@palletross.design">hello@palletross.design</a></li>
+            <li><a href="#pricing">Konsultasi Proyek</a></li>
+            <li><a href="#about">Tentang Creator</a></li>
+            <li><a href="#vision">Katalog Karya</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Portofolio — Visual &amp; Graphic Designer. Hak cipta dilindungi.</span>
+        <span>Dibuat dengan dedikasi estetika &amp; presisi kreatif.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,921 @@
+document.addEventListener("DOMContentLoaded", () => {
+  // Broadcast Channel for live synchronization with Admin CMS
+  let portfolioChannel = null;
+  try {
+    portfolioChannel = new BroadcastChannel("portfolio_channel");
+    portfolioChannel.onmessage = (e) => {
+      if (e.data && e.data.data) {
+        applyPortfolioData(e.data.data);
+      }
+    };
+  } catch(e) {
+    // BroadcastChannel unsupported fallback
+  }
+
+  // Cross-tab storage event listener
+  window.addEventListener("storage", (e) => {
+    if (e.key === "portfolio_custom_data" && e.newValue) {
+      try {
+        const data = JSON.parse(e.newValue);
+        applyPortfolioData(data);
+      } catch(err) {}
+    }
+  });
+
+  // Keyboard shortcut Ctrl+Shift+A or Alt+A to jump to Admin CMS
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) || (e.altKey && (e.key === "a" || e.key === "A"))) {
+      e.preventDefault();
+      window.location.href = "admin/index.html";
+    }
+  });
+
+  // Comprehensive function to apply portfolio data to DOM elements
+  function applyPortfolioData(data) {
+    if (!data) return;
+
+    try {
+      // 1. Brand & General
+      const brandName = (data.brand && data.brand.name) || data.brandName;
+      if (brandName) {
+        document.querySelectorAll(".nav-brand span, .mobile-nav-brand span").forEach(el => {
+          el.innerText = brandName;
+        });
+      }
+
+      const brandCta = data.brand && data.brand.ctaText;
+      if (brandCta) {
+        document.querySelectorAll(".nav-cta-btn span, .mobile-nav-footer a").forEach(el => {
+          el.innerText = brandCta;
+        });
+      }
+
+      // 2. Hero Section
+      if (data.hero) {
+        if (data.hero.headline) {
+          const heroHl = document.getElementById("hl");
+          if (heroHl) {
+            heroHl.innerHTML = data.hero.headline;
+            if (typeof setupWordSplit === "function") setupWordSplit();
+          }
+        }
+
+        if (data.hero.btnPrimaryText) {
+          const el = document.querySelector(".hero-ctas a:first-child");
+          if (el) {
+            el.innerHTML = `${data.hero.btnPrimaryText} <span class="hero-btn-arrow">↓</span>`;
+            if (data.hero.btnPrimaryLink) el.setAttribute("href", data.hero.btnPrimaryLink);
+          }
+        }
+
+        if (data.hero.btnSecondaryText) {
+          const el = document.querySelector(".hero-ctas a:last-child");
+          if (el) {
+            el.innerText = data.hero.btnSecondaryText;
+            if (data.hero.btnSecondaryLink) el.setAttribute("href", data.hero.btnSecondaryLink);
+          }
+        }
+
+        if (data.hero.badgeLeft) {
+          const el = document.querySelector(".badge-left .badge-txt");
+          if (el) el.innerText = data.hero.badgeLeft;
+        }
+
+        if (data.hero.badgeRight) {
+          const el = document.querySelector(".badge-right .badge-txt");
+          if (el) el.innerText = data.hero.badgeRight;
+        }
+
+        if (Array.isArray(data.hero.stats)) {
+          const statItems = document.querySelectorAll(".hero-bottom-bar .hero-stat-item");
+          data.hero.stats.forEach((st, idx) => {
+            if (statItems[idx]) {
+              const numEl = statItems[idx].querySelector(".hero-stat-num");
+              const lblEl = statItems[idx].querySelector(".hero-stat-label");
+              if (numEl) {
+                numEl.setAttribute("data-target", st.num);
+                numEl.setAttribute("data-suffix", st.suffix || "");
+                numEl.innerText = `${st.num}${st.suffix || ""}`;
+              }
+              if (lblEl && st.label) lblEl.innerText = st.label;
+            }
+          });
+        }
+
+        // 5 Hero Cards (Image fills or gradients)
+        if (Array.isArray(data.hero.cards)) {
+          data.hero.cards.forEach((c) => {
+            const cardEl = document.querySelector(`.stage .card.c${c.id}`);
+            if (cardEl) {
+              if (c.img) {
+                cardEl.style.backgroundImage = `url('${c.img}')`;
+                cardEl.style.backgroundSize = "cover";
+                cardEl.style.backgroundPosition = "center";
+              } else if (c.bg) {
+                cardEl.style.backgroundImage = "none";
+                cardEl.style.background = c.bg;
+              }
+            }
+          });
+        }
+      }
+
+      // 3. Creator Section (About)
+      if (data.creator) {
+        if (data.creator.name) {
+          const el = document.querySelector(".creator-headline");
+          if (el) el.innerHTML = `Hi, I'm.. <span class="highlight">${data.creator.name}</span>`;
+        }
+        if (data.creator.bio) {
+          const el = document.querySelector(".creator-bio");
+          if (el) el.innerHTML = data.creator.bio;
+        }
+        if (data.creator.photo) {
+          const el = document.querySelector(".creator-img");
+          if (el) el.src = data.creator.photo;
+        }
+        if (Array.isArray(data.creator.stats)) {
+          const statItems = document.querySelectorAll(".creator-stats-bottom .stat-item");
+          data.creator.stats.forEach((st, idx) => {
+            if (statItems[idx]) {
+              const numEl = statItems[idx].querySelector(".stat-number");
+              const lblEl = statItems[idx].querySelector(".stat-label");
+              if (numEl) {
+                numEl.setAttribute("data-target", st.num);
+                numEl.setAttribute("data-suffix", st.suffix || "");
+                numEl.innerText = `${st.num}${st.suffix || ""}`;
+              }
+              if (lblEl && st.label) lblEl.innerText = st.label;
+            }
+          });
+        }
+      }
+
+      // 4. Cascade Cards (5 Cards)
+      if (data.cascade && Array.isArray(data.cascade.cards)) {
+        data.cascade.cards.forEach((c) => {
+          const innerEl = document.querySelector(`.card-item-${c.id} .cascade-card-inner`);
+          if (innerEl) {
+            if (c.img) {
+              innerEl.style.backgroundImage = `url('${c.img}')`;
+              innerEl.style.backgroundSize = "cover";
+              innerEl.style.backgroundPosition = "center";
+            } else if (c.bg) {
+              innerEl.style.backgroundImage = "none";
+              innerEl.style.background = c.bg;
+            }
+          }
+        });
+      }
+
+      // 5. Vision / Galeri Section
+      if (data.vision) {
+        if (data.vision.badge) {
+          const el = document.querySelector(".vision-badge-row .pill-badge");
+          if (el) el.innerHTML = `<span class="nav-dot"></span>${data.vision.badge}`;
+        }
+        if (data.vision.title) {
+          const el = document.querySelector(".vision-title");
+          if (el) el.innerHTML = data.vision.title;
+        }
+        if (data.vision.desc) {
+          const el = document.querySelector(".vision-desc");
+          if (el) el.innerText = data.vision.desc;
+        }
+
+        // 3 Pillars
+        if (Array.isArray(data.vision.pillars)) {
+          const pillarItems = document.querySelectorAll(".philosophy-pillars .pillar-item");
+          data.vision.pillars.forEach((p, idx) => {
+            if (pillarItems[idx]) {
+              const h4 = pillarItems[idx].querySelector("h4");
+              const pEl = pillarItems[idx].querySelector("p");
+              if (h4 && p.title) h4.innerText = p.title;
+              if (pEl && p.desc) pEl.innerText = p.desc;
+            }
+          });
+        }
+
+        // Gallery Bento Cards Sync
+        if (Array.isArray(data.vision.gallery) && typeof showcaseLibrary !== "undefined") {
+          showcaseLibrary.all = data.vision.gallery;
+          showcaseLibrary.personal = data.vision.gallery.filter(g => g.category === "personal");
+          showcaseLibrary.business = data.vision.gallery.filter(g => g.category === "business");
+
+          const activeTabBtn = document.querySelector(".showcase-pill-btn.active");
+          const activeTab = activeTabBtn ? activeTabBtn.dataset.tab : "all";
+          if (typeof renderShowcaseCards === "function") {
+            renderShowcaseCards(showcaseLibrary[activeTab] || showcaseLibrary.all);
+          }
+        }
+      }
+
+      // 6. Services Section
+      if (data.services) {
+        if (data.services.badge) {
+          const el = document.querySelector(".services-section .pill-badge");
+          if (el) el.innerHTML = `<span class="nav-dot"></span>${data.services.badge}`;
+        }
+        if (data.services.title) {
+          const el = document.querySelector(".services-section .pricing-title");
+          if (el) el.innerHTML = data.services.title;
+        }
+        if (data.services.desc) {
+          const el = document.querySelector(".services-section .pricing-sub");
+          if (el) el.innerText = data.services.desc;
+        }
+        if (Array.isArray(data.services.items)) {
+          const serviceCards = document.querySelectorAll(".services-grid .service-card");
+          data.services.items.forEach((s, idx) => {
+            if (serviceCards[idx]) {
+              const tagEl = serviceCards[idx].querySelector(".service-tag");
+              const titleEl = serviceCards[idx].querySelector(".service-title");
+              const descEl = serviceCards[idx].querySelector(".service-desc");
+              const chipsWrap = serviceCards[idx].querySelector(".service-tags-list");
+              if (tagEl && s.tag) tagEl.innerText = s.tag;
+              if (titleEl && s.title) titleEl.innerText = s.title;
+              if (descEl && s.desc) descEl.innerText = s.desc;
+              if (chipsWrap && Array.isArray(s.chips)) {
+                chipsWrap.innerHTML = s.chips.map(c => `<span class="service-chip">${c}</span>`).join("");
+              }
+            }
+          });
+        }
+      }
+
+      // 7. Footer
+      if (data.footer) {
+        if (data.footer.title) {
+          const el = document.querySelector(".footer-brand h2");
+          if (el) el.innerText = data.footer.title;
+        }
+        if (data.footer.desc) {
+          const el = document.querySelector(".footer-brand p");
+          if (el) el.innerText = data.footer.desc;
+        }
+        if (data.footer.email) {
+          document.querySelectorAll("a[href^='mailto:']").forEach(el => {
+            el.href = `mailto:${data.footer.email}`;
+            if (el.innerText.includes("@")) el.innerText = data.footer.email;
+          });
+        }
+        if (data.footer.instagram) {
+          const el = document.querySelector(".footer-socials a[title='Instagram']");
+          if (el) el.href = data.footer.instagram;
+        }
+        if (data.footer.dribbble) {
+          const el = document.querySelector(".footer-socials a[title='Dribbble']");
+          if (el) el.href = data.footer.dribbble;
+        }
+        if (data.footer.behance) {
+          const el = document.querySelector(".footer-socials a[title='Behance']");
+          if (el) el.href = data.footer.behance;
+        }
+        if (data.footer.copyright) {
+          const el = document.querySelector(".footer-bottom span:first-child");
+          if (el) el.innerText = data.footer.copyright;
+        }
+      }
+
+      // Backward compatibility for customCards dictionary
+      if (data.customCards) {
+        Object.keys(data.customCards).forEach(cardId => {
+          const item = data.customCards[cardId];
+          if (!item) return;
+
+          if (cardId === "creator-photo") {
+            const img = document.getElementById("creator-photo") || document.querySelector(".creator-img");
+            if (img && item.img) img.src = item.img;
+            return;
+          }
+
+          if (cardId.startsWith("hero-")) {
+            const idx = parseInt(cardId.split("-")[1], 10);
+            const cardEl = document.querySelector(`.stage .card.c${idx}`);
+            if (cardEl) {
+              if (item.img) {
+                cardEl.style.backgroundImage = `url('${item.img}')`;
+                cardEl.style.backgroundSize = "cover";
+                cardEl.style.backgroundPosition = "center";
+              } else if (item.bg) {
+                cardEl.style.backgroundImage = "none";
+                cardEl.style.background = item.bg;
+              }
+            }
+          }
+
+          if (cardId.startsWith("cascade-")) {
+            const idx = parseInt(cardId.split("-")[1], 10);
+            const cardEl = document.querySelector(`.card-item-${idx} .cascade-card-inner`) || document.querySelector(`.cascade-card.card-item-${idx}`);
+            if (cardEl) {
+              if (item.img) {
+                cardEl.style.backgroundImage = `url('${item.img}')`;
+                cardEl.style.backgroundSize = "cover";
+                cardEl.style.backgroundPosition = "center";
+              } else if (item.bg) {
+                cardEl.style.backgroundImage = "none";
+                cardEl.style.background = item.bg;
+              }
+            }
+          }
+        });
+      }
+    } catch(err) {
+      console.warn("ApplyPortfolioData error:", err);
+    }
+  }
+
+  // Load and apply saved portfolio data on initial visit
+  try {
+    const saved = localStorage.getItem("portfolio_custom_data");
+    if (saved) {
+      applyPortfolioData(JSON.parse(saved));
+    }
+  } catch(e) {}
+
+  // 1. Text Splitter for Hero Headline
+  function setupWordSplit() {
+    const heroHl = document.getElementById("hl");
+    if (heroHl) {
+      const parts = heroHl.innerHTML.split(/<br\s*\/?>/i);
+      heroHl.innerHTML = parts
+        .map(part => {
+          const temp = document.createElement("div");
+          temp.innerHTML = part;
+          const words = temp.innerText.trim().split(/\s+/).filter(Boolean);
+          return words.map(w => `<span class="w">${w}</span>`).join(" ");
+        })
+        .join("<br>");
+    }
+  }
+
+  setupWordSplit();
+
+  // 2. GSAP Animations (Exact Match with Prototype Opening)
+  if (typeof gsap !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      return;
+    }
+
+    const cards = gsap.utils.toArray('.stage .card');
+    const n = cards.length;
+    const isMobile = function() { return window.innerWidth <= 768; };
+    const k = function() { return Math.min(innerWidth / 1280, 1); };
+
+    // Set initial position: 5 cards neatly stacked
+    gsap.set(cards, {
+      x: function(i) { 
+        return (i - (n - 1) / 2) * (isMobile() ? 25 : 7.5); 
+      },
+      y: function(i) { 
+        return Math.abs(i - (n - 1) / 2) * (isMobile() ? 3.2 : 2); 
+      },
+      rotation: function(i) { 
+        return (i - (n - 1) / 2) * (isMobile() ? 5.8 : 2.8); 
+      },
+      scale: 1
+    });
+
+    // Helper: Dynamic Number Counter (Menambah dari 0 ke target angka)
+    function animateCounters(elements, duration = 1.8) {
+      if (!elements) return;
+      const items = elements.length !== undefined ? Array.from(elements) : [elements];
+      items.forEach((el) => {
+        if (el._hasAnimated) return;
+        el._hasAnimated = true;
+
+        const rawText = el.getAttribute('data-target') || el.textContent.trim();
+        const match = rawText.match(/(\d+)/);
+        if (!match) return;
+        const target = parseInt(match[1], 10);
+        const suffix = el.getAttribute('data-suffix') || (el.textContent.includes('%') ? '%' : (el.textContent.includes('+') ? '+' : ''));
+
+        el.textContent = `0${suffix}`;
+        const counter = { val: 0 };
+
+        gsap.to(counter, {
+          val: target,
+          duration: duration,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = Math.round(counter.val) + suffix;
+          },
+          onComplete: () => {
+            el.textContent = target + suffix;
+          }
+        });
+      });
+    }
+
+    // 1) Entrance animations: Title words, badges, cards, CTAs, and bottom bar
+    gsap.from('.w', { yPercent: 110, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07 });
+    gsap.from('.hero-ctas', { opacity: 0, y: 18, duration: 0.8, ease: 'power3.out', delay: 0.25 });
+    gsap.from(cards, { opacity: 0, scale: 0.85, duration: 0.9, ease: 'power3.out', stagger: 0.05, delay: 0.32 });
+    gsap.from('.hero-floating-badge', { opacity: 0, scale: 0.75, duration: 0.8, stagger: 0.12, delay: 0.45, ease: 'back.out(1.6)' });
+    gsap.from('.hero-bottom-bar, .hero-scroll-hint', { 
+      opacity: 0, 
+      y: 18, 
+      duration: 0.8, 
+      stagger: 0.12, 
+      delay: 0.45, 
+      ease: 'power2.out',
+      onComplete: () => {
+        animateCounters(document.querySelectorAll('.hero-stat-num'), 1.8);
+      }
+    });
+
+    // 2) Scroll: tumpukan melebar jadi kipas 5 kartu simetris, seragam, renggang & tidak terputus
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: '+=100%',
+        pin: true,
+        scrub: 0.7,
+        invalidateOnRefresh: true
+      }
+    });
+
+    tl.to(cards, {
+      x: function(i) { 
+        const spread = isMobile() ? 58 : 176 * k();
+        return (i - (n - 1) / 2) * spread; 
+      },
+      y: function(i) { 
+        const t = i - (n - 1) / 2; 
+        const factor = isMobile() ? 7.0 : 9.5 * k();
+        return t * t * factor; 
+      },
+      rotation: function(i) { 
+        return (i - (n - 1) / 2) * (isMobile() ? 8.0 : 6.6); 
+      },
+      scale: 1.05,
+      ease: 'power2.out',
+      duration: 1
+    }, 0);
+
+    tl.to('.hero-floating-badge.badge-left', {
+      x: isMobile() ? -10 : -32,
+      y: isMobile() ? -4 : -8,
+      ease: 'power2.out',
+      duration: 1
+    }, 0);
+
+    tl.to('.hero-floating-badge.badge-right', {
+      x: isMobile() ? 10 : 36,
+      y: isMobile() ? -4 : -10,
+      ease: 'power2.out',
+      duration: 1
+    }, 0);
+
+    // 3) Interactive micro-feedback on cards (Click / Tap Toggle)
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isAlreadyPopped = card.classList.contains('card-popped');
+
+        // Reset all cards first so only one card pops out at a time
+        cards.forEach((c) => c.classList.remove('card-popped'));
+
+        // Toggle: if it wasn't popped before, pop it out now
+        if (!isAlreadyPopped) {
+          card.classList.add('card-popped');
+        }
+      });
+    });
+
+    // Reset popped card if user clicks anywhere outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.card')) {
+        cards.forEach((c) => c.classList.remove('card-popped'));
+      }
+    });
+
+    // 2. Creator Section Scroll Reveal (#about) with Integrated Number Counter
+    const creatorSection = document.querySelector("#about");
+    if (creatorSection) {
+      const creatorTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#about",
+          start: "top 82%",
+          once: true
+        }
+      });
+
+      creatorTl
+        .fromTo(".creator-visual-wrap", 
+          { x: -35, opacity: 0, scale: 0.94 },
+          { x: 0, opacity: 1, scale: 1, duration: 0.85, ease: "power3.out", clearProps: "all" }
+        )
+        .fromTo(".creator-eyebrow, .creator-headline, .creator-bio",
+          { y: 25, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: "power3.out", clearProps: "all" },
+          "-=0.6"
+        )
+        .fromTo(".creator-ctas",
+          { y: 18, opacity: 0, scale: 0.96 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.4)", clearProps: "all" },
+          "-=0.3"
+        )
+        .fromTo(".creator-stats-bottom .stat-item",
+          { y: 22, opacity: 0, scale: 0.96 },
+          { 
+            y: 0, 
+            opacity: 1, 
+            scale: 1, 
+            duration: 0.6, 
+            stagger: 0.08, 
+            ease: "power2.out", 
+            clearProps: "all",
+            onStart: () => {
+              animateCounters(document.querySelectorAll('.stat-number'), 1.8);
+            }
+          },
+          "-=0.2"
+        );
+    }
+
+    // 3. Cascade 5 Cards "Pecah Terkontrol saat Scroll" Dynamic Scroll Motion
+    const cascadeCards = gsap.utils.toArray(".cascade-cards-stage .cascade-card");
+    if (cascadeCards.length > 0) {
+      gsap.from(".cascade-cards-stage", {
+        opacity: 0,
+        scale: 0.95,
+        duration: 0.85,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".cascade-section",
+          start: "top 85%",
+          once: true
+        }
+      });
+
+      // Timeline scroll: dari posisi rapi (start) perlahan "pecah/berantakan secara terkontrol" saat di-scroll ke bawah
+      const cascadeScrollTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".cascade-section",
+          start: "top 78%",
+          end: "bottom 18%",
+          scrub: 1.0,
+          invalidateOnRefresh: true
+        }
+      });
+
+      // Kartu 1: geser keluar kiri-atas, rotasi miring lebih tajam ke kiri
+      cascadeScrollTl.to(".card-item-1", {
+        x: -55,
+        y: -24,
+        rotation: -16,
+        scale: 0.96,
+        ease: "power2.out"
+      }, 0);
+
+      // Kartu 2: turun ke bawah-kiri, membalik arah rotasi ke kanan
+      cascadeScrollTl.to(".card-item-2", {
+        x: -22,
+        y: 32,
+        rotation: 7,
+        scale: 1.04,
+        ease: "power1.out"
+      }, 0);
+
+      // Kartu 3 (Tengah): melayang naik ke atas dengan pembesaran kedalaman (hero focus)
+      cascadeScrollTl.to(".card-item-3", {
+        x: 8,
+        y: -36,
+        rotation: -6,
+        scale: 1.08,
+        ease: "power2.out"
+      }, 0);
+
+      // Kartu 4: meluncur ke bawah-kanan dengan tilt rotasi kanan
+      cascadeScrollTl.to(".card-item-4", {
+        x: 30,
+        y: 32,
+        rotation: 14,
+        scale: 0.98,
+        ease: "power1.out"
+      }, 0);
+
+      // Kartu 5: melebar keluar kanan-atas dengan rotasi keluar
+      cascadeScrollTl.to(".card-item-5", {
+        x: 60,
+        y: -24,
+        rotation: 20,
+        scale: 1.05,
+        ease: "power2.out"
+      }, 0);
+    }
+
+    // 4. Vision Section Scroll Animations (Staggered Reveal & Multi-layer Parallax)
+    const visionSection = document.querySelector("#vision");
+    if (visionSection) {
+      const visionRevealTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#vision",
+          start: "top 78%",
+          once: true
+        }
+      });
+
+      visionRevealTl
+        .from(".vision-badge-row, .vision-title, .vision-desc", {
+          y: 35,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.1,
+          ease: "power3.out"
+        })
+        .from(".philosophy-pillars .pillar-item", {
+          y: 25,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power2.out",
+          clearProps: "all"
+        }, "-=0.5")
+        .from(".vision-showcase-deck", {
+          y: 40,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.85,
+          ease: "power3.out"
+        }, "-=0.6")
+        .from(".artworks-bento-grid .bento-art-card", {
+          y: 25,
+          opacity: 0,
+          scale: 0.93,
+          duration: 0.6,
+          stagger: 0.06,
+          ease: "power2.out"
+        }, "-=0.5");
+
+      // Differential Parallax Float on Scroll (Gallery deck floats smoothly on scroll)
+      gsap.to(".vision-showcase-deck", {
+        y: -30,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#vision",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.0
+        }
+      });
+    }
+
+    // 5. Pricing / Services Section Scroll Reveal (#pricing)
+    const pricingSection = document.querySelector("#pricing");
+    if (pricingSection) {
+      const pricingTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#pricing",
+          start: "top 80%",
+          once: true
+        }
+      });
+
+      pricingTl
+        .from(".pricing-header > *", {
+          y: 30,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: "power3.out"
+        })
+        .from(".service-card", {
+          y: 42,
+          opacity: 0,
+          scale: 0.95,
+          duration: 0.8,
+          stagger: 0.14,
+          ease: "back.out(1.2)"
+        }, "-=0.4");
+    }
+
+    // 6. Footer Section Scroll Reveal (#footer)
+    const footerSection = document.querySelector("#footer");
+    if (footerSection) {
+      const footerTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#footer",
+          start: "top 88%",
+          once: true
+        }
+      });
+
+      footerTl
+        .from(".footer-brand, .footer-column", {
+          y: 30,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: "power3.out"
+        })
+        .from(".footer-bottom", {
+          opacity: 0,
+          y: 15,
+          duration: 0.6,
+          ease: "power2.out"
+        }, "-=0.2");
+    }
+  }
+
+  // 4. Modern Exhibition Showcase & Archive Deck
+  const showcaseTabs = document.querySelectorAll(".showcase-pill-btn");
+  const bentoGrid = document.querySelector(".artworks-bento-grid");
+
+  const showcaseLibrary = {
+    all: [
+      {
+        title: "Neo Kinetic",
+        sub: "Motion Graphic",
+        tag: "Motion",
+        img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #1d4ed8, #2563eb)"
+      },
+      {
+        title: "Aura Identity",
+        sub: "Brand System",
+        tag: "Branding",
+        img: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #2563eb, #38bdf8)"
+      },
+      {
+        title: "Editorial Form",
+        sub: "Typography Layout",
+        tag: "Editorial",
+        img: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #0284c7, #1e40af)"
+      },
+      {
+        title: "Chromatic Space",
+        sub: "Color Exploration",
+        tag: "Visual Art",
+        img: "https://images.unsplash.com/photo-1563089145-599997674d42?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #3b82f6, #4f46e5)"
+      },
+      {
+        title: "Minimal Modern",
+        sub: "Poster Series",
+        tag: "Poster",
+        img: "https://images.unsplash.com/photo-1509281373149-e957c6296406?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)"
+      },
+      {
+        title: "Sphere Dimension",
+        sub: "3D Digital Art",
+        tag: "3D Art",
+        img: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)"
+      }
+    ],
+    personal: [
+      {
+        title: "Neo Kinetic",
+        sub: "Motion Graphic",
+        tag: "Motion",
+        img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #1d4ed8, #2563eb)"
+      },
+      {
+        title: "Chromatic Space",
+        sub: "Color Exploration",
+        tag: "Visual Art",
+        img: "https://images.unsplash.com/photo-1563089145-599997674d42?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #3b82f6, #4f46e5)"
+      },
+      {
+        title: "Minimal Modern",
+        sub: "Poster Series",
+        tag: "Poster",
+        img: "https://images.unsplash.com/photo-1509281373149-e957c6296406?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)"
+      }
+    ],
+    business: [
+      {
+        title: "Aura Identity",
+        sub: "Brand System",
+        tag: "Branding",
+        img: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #2563eb, #38bdf8)"
+      },
+      {
+        title: "Editorial Form",
+        sub: "Typography Layout",
+        tag: "Editorial",
+        img: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #0284c7, #1e40af)"
+      },
+      {
+        title: "Sphere Dimension",
+        sub: "3D Digital Art",
+        tag: "3D Art",
+        img: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=600&auto=format&fit=crop&q=80",
+        bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)"
+      }
+    ]
+  };
+
+  // Hydrate showcaseLibrary with custom gallery if saved
+  try {
+    const saved = localStorage.getItem("portfolio_custom_data");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.vision && Array.isArray(parsed.vision.gallery)) {
+        showcaseLibrary.all = parsed.vision.gallery;
+        showcaseLibrary.personal = parsed.vision.gallery.filter(g => g.category === "personal");
+        showcaseLibrary.business = parsed.vision.gallery.filter(g => g.category === "business");
+      }
+    }
+  } catch(e) {}
+
+  function renderShowcaseCards(artworks) {
+    if (!bentoGrid) return;
+    bentoGrid.innerHTML = artworks
+      .map(art => {
+        const bgStyle = art.img 
+          ? `background-image: url('${art.img}'); background-size: cover; background-position: center;` 
+          : `background: ${art.bg || 'linear-gradient(135deg, #1d4ed8, #2563eb)'};`;
+
+        return `
+          <div class="bento-art-card" style="${bgStyle}">
+            ${art.tag ? `<span class="bento-card-badge">${art.tag}</span>` : ''}
+            <div class="bento-card-overlay"></div>
+            ${(art.title || art.sub) ? `
+              <div class="bento-card-meta">
+                ${art.title ? `<h3 class="bento-card-title">${art.title}</h3>` : ''}
+                ${art.sub ? `<span class="bento-card-sub">${art.sub}</span>` : ''}
+              </div>` : ''}
+          </div>`;
+      })
+      .join("");
+
+    // Buttery smooth entry animation
+    if (typeof gsap !== "undefined") {
+      gsap.fromTo(
+        ".bento-art-card",
+        { opacity: 0, y: 14, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: 0.04, ease: "power2.out" }
+      );
+    }
+
+    if (typeof lucide !== "undefined") {
+      lucide.createIcons();
+    }
+  }
+
+  showcaseTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      showcaseTabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const category = tab.dataset.tab;
+      renderShowcaseCards(showcaseLibrary[category] || showcaseLibrary.all);
+    });
+  });
+
+  // Render initial cards
+  renderShowcaseCards(showcaseLibrary.all);
+
+  // 4. Mobile Navigation Drawer Toggle
+  const openMenuBtn = document.getElementById("open-menu-btn");
+  const closeMenuBtn = document.getElementById("close-menu-btn");
+  const mobileDrawer = document.getElementById("mobile-drawer");
+  const mobileLinks = document.querySelectorAll(".mobile-link");
+
+  function openDrawer() {
+    if (mobileDrawer) {
+      mobileDrawer.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+  }
+
+  function closeDrawer() {
+    if (mobileDrawer) {
+      mobileDrawer.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+  }
+
+  if (openMenuBtn) {
+    openMenuBtn.addEventListener("click", openDrawer);
+  }
+
+  if (closeMenuBtn) {
+    closeMenuBtn.addEventListener("click", closeDrawer);
+  }
+
+  mobileLinks.forEach(link => {
+    link.addEventListener("click", closeDrawer);
+  });
+
+  // 8. Auto-refresh GSAP ScrollTrigger on viewport resize
+  window.addEventListener("resize", () => {
+    if (typeof ScrollTrigger !== "undefined") {
+      ScrollTrigger.refresh();
+    }
+  });
+});
